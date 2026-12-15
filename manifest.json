@@ -4,7 +4,6 @@
   "version": "2.0.0",
   "description": "Capture page content instantly. Store locally, summarize with AI later.",
   "permissions": [
-    "activeTab",
     "storage",
     "unlimitedStorage",
     "downloads",
@@ -12,8 +11,7 @@
     "scripting",
     "tabs",
     "alarms",
-    "webNavigation",
-    "notifications"
+    "webNavigation"
   ],
   "host_permissions": [
     "<all_urls>"
