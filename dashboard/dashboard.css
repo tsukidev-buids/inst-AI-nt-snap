@@ -795,46 +795,6 @@ nav {
 
 .hidden { display: none !important; }
 
-/* ── Pro Badges ── */
-.pro-badge-sm {
-  display: inline-block;
-  font-family: var(--font-body);
-  font-size: 9px;
-  background: var(--snap-polaroid);
-  color: #111;
-  padding: 2px 5px;
-  border-radius: 3px;
-  margin-left: 4px;
-  vertical-align: middle;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.btn-disabled {
-  opacity: 0.3;
-  cursor: not-allowed !important;
-  pointer-events: none;
-}
-
-.pro-overlay {
-  background: var(--snap-surface);
-  border: 1px solid var(--snap-accent);
-  border-radius: var(--radius-btn);
-  padding: 14px 18px;
-  margin-bottom: 16px;
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--snap-muted);
-}
-
-.pro-overlay a {
-  color: var(--snap-accent);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.pro-overlay a:hover { text-decoration: underline; }
-
 .nav-divider {
   border-top: 1px dashed var(--snap-border);
   margin: 8px 0;

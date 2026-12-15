@@ -1,8 +1,37 @@
 // Background service worker for Inst-AI-nt Snap
 
 // Import modules
-importScripts('license.js');
 importScripts('citations.js');
+
+// All features are free — these stubs replace the old license-gating functions
+async function canClip() { return { allowed: true }; }
+async function canBuildPrompt() { return { allowed: true }; }
+async function canExportBibliography() { return { allowed: true }; }
+async function canCaptureSession() { return { allowed: true }; }
+async function canUseAutoCapture() { return { allowed: true }; }
+async function canUseDeepCapture() { return { allowed: true }; }
+async function canSummarize() { return { allowed: true }; }
+
+// Usage tracking (clip count per day, stored in local storage)
+async function getUsageToday() {
+  const today = new Date().toDateString();
+  const { dailyUsage = {} } = await chrome.storage.local.get('dailyUsage');
+  const todayUsage = dailyUsage[today] || { clips: 0, prompts: 0, sessions: 0 };
+  return todayUsage;
+}
+
+async function incrementUsage(type) {
+  const today = new Date().toDateString();
+  const { dailyUsage = {} } = await chrome.storage.local.get('dailyUsage');
+  const todayUsage = dailyUsage[today] || { clips: 0, prompts: 0, sessions: 0 };
+  todayUsage[type] = (todayUsage[type] || 0) + 1;
+  dailyUsage[today] = todayUsage;
+  // Keep only the last 7 days
+  const keys = Object.keys(dailyUsage).sort();
+  if (keys.length > 7) keys.slice(0, keys.length - 7).forEach(k => delete dailyUsage[k]);
+  await chrome.storage.local.set({ dailyUsage });
+  return todayUsage;
+}
 
 // Apply extension update when available (reload service worker cleanly)
 chrome.runtime.onUpdateAvailable.addListener(() => {
@@ -42,9 +71,6 @@ chrome.runtime.onInstalled.addListener((details) => {
     title: '⚡ Snap This Page',
     contexts: ['page']
   });
-
-  // Set up weekly license re-validation alarm
-  chrome.alarms.create('licenseCheck', { periodInMinutes: 60 * 24 }); // daily
 
   // Show welcome page on first install
   if (details.reason === 'install') {
@@ -113,14 +139,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const result = await saveClip(data);
     if (result.success) {
       showBadge('✓', '#4ade80');
-    } else if (result.limitReached) {
-      showBadge('🔒', '#f87171');
-      chrome.notifications.create({
-        type: 'basic',
-        iconUrl: 'icons/icon128.png',
-        title: 'Daily Limit Reached',
-        message: 'Free tier: 5 clips/day. Upgrade to Pro for unlimited clips.'
-      });
+    } else {
+      showBadge('✗', '#f87171');
     }
   }
 
@@ -136,14 +156,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       const result = await saveClip(pageData);
       if (result.success) {
         showBadge('✓', '#4ade80');
-      } else if (result.limitReached) {
-        showBadge('🔒', '#f87171');
-        chrome.notifications.create({
-          type: 'basic',
-          iconUrl: 'icons/icon128.png',
-          title: 'Daily Limit Reached',
-          message: 'Free tier: 5 clips/day. Upgrade to Pro for unlimited clips.'
-        });
+      } else {
+        showBadge('✗', '#f87171');
       }
     } catch (err) {
       showBadge('✗', '#f87171');
@@ -176,14 +190,8 @@ chrome.commands.onCommand.addListener(async (command) => {
       const result = await saveClip(pageData);
       if (result.success) {
         showBadge('✓', '#4ade80');
-      } else if (result.limitReached) {
-        showBadge('🔒', '#f87171');
-        chrome.notifications.create({
-          type: 'basic',
-          iconUrl: 'icons/icon128.png',
-          title: 'Daily Limit Reached',
-          message: 'Free tier: 5 clips/day. Upgrade to Pro for unlimited clips.'
-        });
+      } else {
+        showBadge('✗', '#f87171');
       }
     } catch (err) {
       showBadge('✗', '#f87171');
@@ -367,21 +375,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.action === 'activateLicense') {
-    activateLicenseKey(message.key).then(result => sendResponse(result));
-    return true;
-  }
-
-  if (message.action === 'deactivateLicense') {
-    deactivateLicense().then(() => sendResponse({ success: true }));
-    return true;
-  }
-
-  if (message.action === 'getLicenseStatus') {
-    getLicenseStatus().then(license => sendResponse(license));
-    return true;
-  }
-
   if (message.action === 'getUsage') {
     getUsageToday().then(usage => sendResponse(usage));
     return true;
@@ -530,10 +523,9 @@ async function saveClip(data) {
   // Track usage
   await incrementUsage('clips');
 
-  // Auto-download as markdown if enabled (Pro only)
+  // Auto-download as markdown if enabled
   const { settings = {} } = await chrome.storage.local.get('settings');
-  const license = await getLicenseStatus();
-  if (settings.autoExport && license.isPro) {
+  if (settings.autoExport) {
     const clipFolder = `InstantSnap/exports/${sanitizeFilename(clip.title)}`;
 
     // Download images if enabled
@@ -584,7 +576,6 @@ async function deleteClip(id) {
 }
 
 async function summarizeClip(id) {
-  // Pro only
   const summarizeCheck = await canSummarize();
   if (!summarizeCheck.allowed) {
     return { success: false, error: summarizeCheck.reason, limitReached: true };
@@ -944,7 +935,6 @@ async function captureSession(tabIds) {
 })();
 
 async function startAutoCapture(rules) {
-  // Pro only
   const check = await canUseAutoCapture();
   if (!check.allowed) {
     return { success: false, error: check.reason, limitReached: true };
@@ -1054,11 +1044,6 @@ async function performAutoCapture(tabId, url, state) {
 
 // Alarm handler for time-based captures
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === 'licenseCheck') {
-    await checkLicenseValidity();
-    return;
-  }
-
   if (alarm.name !== 'autoCapture-timeCheck') return;
 
   const { autoCaptureState = null } = await chrome.storage.local.get('autoCaptureState');
@@ -1112,11 +1097,6 @@ async function getFolders() {
 
 async function createFolder(name) {
   const { researchFolders = [] } = await chrome.storage.local.get('researchFolders');
-  const license = await getLicenseStatus();
-
-  if (!license.isPro && researchFolders.length >= 1) {
-    return { success: false, error: 'Free tier allows 1 research folder. Upgrade for unlimited.', limitReached: true };
-  }
 
   const folder = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -1151,9 +1131,6 @@ async function assignClipToFolder(clipId, folderId) {
 }
 
 async function updateClipNotes(clipId, notes) {
-  const license = await getLicenseStatus();
-  if (!license.isPro) return;
-
   const { clips = [] } = await chrome.storage.local.get('clips');
   const clip = clips.find(c => c.id === clipId);
   if (clip) {
@@ -1174,11 +1151,6 @@ async function toggleQuote(clipId) {
 }
 
 async function getBibliography(folderId, style = 'apa') {
-  const license = await getLicenseStatus();
-  if (!license.isPro) {
-    return { success: false, error: 'Bibliography export is a Pro feature.', limitReached: true };
-  }
-
   const { clips = [] } = await chrome.storage.local.get('clips');
   const folderClips = folderId ? clips.filter(c => c.folder === folderId) : clips;
 
@@ -1193,6 +1165,7 @@ async function getBibliography(folderId, style = 'apa') {
 }
 
 async function buildResearchPrompt(folderId, mode, style = 'apa') {
+  style = style || 'apa';
   const promptCheck = await canBuildPrompt();
   if (!promptCheck.allowed) {
     return { success: false, error: promptCheck.reason, limitReached: true };

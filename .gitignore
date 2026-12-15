@@ -7,3 +7,4 @@ Generate Snap Keys.bat
 build-release.js
 *.zip
 _release_temp/
+test-out.txt

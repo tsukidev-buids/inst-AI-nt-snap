@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 — 2026-09-30
+
+- Inst-AI-nt Snap is now completely free. Every feature is unlocked for everyone — unlimited clips, prompt builder, bibliographies, research projects, Deep Capture, Session Burst, Auto-Shutter, AI summarization, auto-download. No more daily limits.
+- Removed license keys entirely. If you had a key, you don't need it anymore.
+- Added an optional tip jar in Settings (Ko-fi). Purely voluntary — nothing locks either way.
+- Cleaned out the old Pro gating, upgrade prompts, and "daily limit reached" nags.
+
 ## 1.2.0 — 2026-07-07
 
 - Keyboard shortcut: Ctrl+Shift+S to snap the current page without opening the popup

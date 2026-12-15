@@ -7,9 +7,9 @@ Capture any web page's content instantly. Store it locally, organize it into res
 **Capture**
 - One-click full page capture — extracts readable text, images, and metadata
 - Selection capture — highlight text and clip just that
-- Deep Capture (Pro) — scrolls lazy-loading pages to grab everything
-- Session Burst (Pro) — capture all open tabs at once
-- Auto-Shutter (Pro) — automatically captures pages based on domain or time-on-page rules
+- Deep Capture — scrolls lazy-loading pages to grab everything
+- Session Burst — capture all open tabs at once
+- Auto-Shutter — automatically captures pages based on domain or time-on-page rules
 - Structured extraction for recipes, products, code blocks, and articles
 
 **Research**
@@ -23,7 +23,7 @@ Capture any web page's content instantly. Store it locally, organize it into res
 - Copy as markdown, download with images, or export your entire library as JSON
 - Import from backup to restore clips
 
-**AI (Pro)**
+**AI**
 - One-click summarization with your own OpenAI, Anthropic, or Google Gemini API key
 - Auto-download captures as markdown on save
 
@@ -58,10 +58,10 @@ instant-snap/
 ├── manifest.json          # Extension manifest (MV3)
 ├── background.js          # Service worker — storage, AI, export, research
 ├── content.js             # Content script — extraction, readability, deep scroll
-├── license.js             # Freemium gating and license key validation
+├── license.js             # Feature access stub (everything's free/unlocked)
 ├── citations.js           # Citation generation (APA, MLA, Harvard, Chicago)
 ├── popup/                 # Popup UI (snap, library preview)
-├── options/               # Settings (license, AI, capture prefs)
+├── options/               # Settings (AI, capture prefs, tip jar)
 ├── dashboard/             # Darkroom — full library, prompt lab, research desk
 ├── welcome/               # First-install welcome page
 ├── tutorial/              # Tutorial system + custom select component
@@ -79,22 +79,11 @@ npm run test:properties    # property-based tests only
 
 See [TESTING.md](TESTING.md) for details on the testing approach.
 
-## Free vs Pro
+## Pricing
 
-| Feature | Free | Pro |
-|---------|------|-----|
-| Page capture | 5/day | Unlimited |
-| Selection capture | 5/day | Unlimited |
-| Prompt builder | 1/day | Unlimited |
-| Bibliography export | 1/day | Unlimited |
-| Research projects | 1 | Unlimited |
-| Deep Capture | — | Yes |
-| Session Burst | — | Yes |
-| Auto-Shutter | — | Yes |
-| AI Summarization | — | Yes |
-| Auto-download | — | Yes |
+It's free. All of it. Unlimited captures, prompt builder, bibliographies, research projects, Deep Capture, Session Burst, Auto-Shutter, AI summarization, auto-download — no tiers, no keys, no daily limit.
 
-Pro is a one-time purchase via [Ko-fi](https://ko-fi.com/s/97e8a39559). You get a license key (SNAP-XXXX-XXXX-XXXX-XXXX) that activates locally — no account needed.
+If it saves you time and you want to say thanks, there's a tip jar on [Ko-fi](https://ko-fi.com/tsukidev). Totally optional. The extension works exactly the same either way.
 
 ## Privacy
 

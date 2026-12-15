@@ -10,18 +10,11 @@ async function init() {
 }
 
 async function updateUsageInfo() {
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
   const el = document.getElementById('usage-info');
-
-  if (license.isPro) {
-    el.textContent = 'pro \u2014 unlimited exposures';
-    el.style.color = '#6dd48e';
-  } else {
-    const usage = await chrome.runtime.sendMessage({ action: 'getUsage' });
-    const remaining = 5 - (usage.clips || 0);
-    el.textContent = `free: ${remaining} snaps left today`;
-    if (remaining <= 1) el.style.color = '#e85d5d';
-  }
+  const usage = await chrome.runtime.sendMessage({ action: 'getUsage' });
+  const clips = usage.clips || 0;
+  el.textContent = `${clips} snapped today \u00b7 unlimited`;
+  el.style.color = '#6dd48e';
 }
 
 function bindEvents() {
@@ -94,8 +87,6 @@ async function snapPage() {
       showStatus('snapped. added to the roll.', 'success');
       await updateClipCount();
       await updateUsageInfo();
-    } else if (result.limitReached) {
-      showStatus(result.error, 'error');
     } else {
       showStatus(result.error || 'failed to save', 'error');
     }
@@ -143,8 +134,8 @@ function showLazyWarning(tab, settings) {
         showStatus('snapped. added to the roll.', 'success');
         await updateClipCount();
         await updateUsageInfo();
-      } else if (result.limitReached) {
-        showStatus(result.error, 'error');
+      } else {
+        showStatus(result.error || 'failed to save', 'error');
       }
     }
     btn.disabled = false;

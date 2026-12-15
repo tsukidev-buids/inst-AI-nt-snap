@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       icon: '🔑',
-      title: 'license & limits',
-      body: 'free gets you <strong>5 snaps/day</strong> and basic exports. pro unlocks unlimited everything — auto-shutter, session burst, AI summaries, full research exports.'
+      title: 'all free, no limits',
+      body: 'everything\'s unlocked — unlimited snaps, auto-shutter, session burst, AI summaries, full research exports. there\'s a tip jar if you want to chip in, but it\'s totally optional.'
     },
     {
       icon: '💾',

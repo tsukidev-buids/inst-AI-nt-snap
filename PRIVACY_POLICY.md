@@ -24,7 +24,7 @@ All clips, settings, research projects, and usage data are stored locally in you
 The extension connects to external services ONLY when you explicitly configure them:
 
 - **AI Summarization (optional):** If you add an API key for OpenAI, Anthropic, or Google Gemini, your clip text is sent to that provider's API for summarization. This is initiated by you, uses your own API key, and is subject to that provider's privacy policy.
-- **License Validation (optional):** If you activate a Pro license key, the key is validated locally on your device. No server calls are made for license checks. Your purchase is handled through Ko-fi's platform, subject to their privacy policy.
+- **Donations (optional):** The extension is free. If you choose to tip via Ko-fi, that happens entirely on Ko-fi's platform and is subject to their privacy policy. The extension itself makes no payment or license calls.
 
 ## Permissions Explained
 

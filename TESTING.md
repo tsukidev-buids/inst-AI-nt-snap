@@ -12,20 +12,19 @@ npm run test:properties  # property-based tests only
 
 ```
 tests/
-  test-helpers.js         — Chrome API mocks, test key generator
+  test-helpers.js         — Chrome API mocks (storage, crypto, fetch)
   unit/
-    license.test.js       — license activation, usage tracking, feature gating
+    license.test.js       — free-tier behavior: getLicenseStatus, usage tracking, all gates open
     citations.test.js     — citation formatting for specific inputs
   properties/
-    license-keys.property.js  — key format/checksum invariants
-    citations.property.js     — citation generation invariants
+    citations.property.js — citation generation invariants
 ```
 
 ## Approach
 
 Property-based testing with `fast-check` is the primary strategy. We generate random valid inputs and assert that invariants hold across all of them. Unit tests supplement where exact behavior needs pinning down.
 
-No DOM testing. We test logic — extraction heuristics, formatting, gating decisions — not UI rendering.
+No DOM testing. We test logic — extraction heuristics, formatting, tracking — not UI rendering.
 
 ## Mocking
 
@@ -42,8 +41,7 @@ Available mocks:
 - `createMockChromeStorage()` — in-memory key/value store
 - `createMockCrypto()` — deterministic randomUUID and getRandomValues
 - `createMockFetch(response)` — returns configured response, tracks calls
-- `createLicenseDeps(overrides)` — full deps bundle for license module
-- `generateTestKey(crypto)` — produces valid SNAP-XXXX keys for testing
+- `createLicenseDeps(overrides)` — full deps bundle for the license module
 
 ## Writing a New Property Test
 
@@ -72,8 +70,8 @@ describe('Feature: X, Property N: description', () => {
 
 | Module | Coverage | Notes |
 |--------|----------|-------|
-| license.js | Good | Key validation, usage gating, daily reset |
-| citations.js | Good | All 4 formats, edge cases |
+| license.js | Good | getLicenseStatus always Pro, all gates open, usage tracking, getInstanceId |
+| citations.js | Good | All 4 formats, edge cases, invariants |
 | content.js extraction | None | Needs DOM — hard to unit test |
 | background.js prompt builder | None | Good candidate for property tests |
 | background.js search | None | Good candidate for unit tests |

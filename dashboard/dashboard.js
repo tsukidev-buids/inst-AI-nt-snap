@@ -12,7 +12,6 @@ async function init() {
   bindAutoCapture();
   bindResearch();
   bindModal();
-  applyProGating();
   initSnapSelects();
   bindTooltips();
   document.getElementById('btn-settings').addEventListener('click', () => {
@@ -36,89 +35,8 @@ async function init() {
         renderFolders();
         updateBulkProjectDropdown();
       }
-      if (changes.license) {
-        applyProGating();
-      }
     }
   });
-}
-
-async function applyProGating() {
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
-
-  const proNavBtns = document.querySelectorAll('.nav-btn[data-view="auto-capture"], .nav-btn[data-view="session"]');
-
-  if (!license.isPro) {
-    // Add pro badges to nav buttons
-    proNavBtns.forEach(btn => {
-      if (!btn.querySelector('.pro-badge-sm')) {
-        btn.innerHTML += ' <span class="pro-badge-sm">PRO</span>';
-      }
-    });
-
-    // Grey out pro-only sections
-    document.getElementById('btn-capture-all').disabled = true;
-    document.getElementById('btn-capture-all').classList.add('btn-disabled');
-
-    document.getElementById('btn-start-ac').disabled = true;
-    document.getElementById('btn-start-ac').classList.add('btn-disabled');
-
-    // Add overlay messages
-    const sessionView = document.getElementById('view-session');
-    if (!sessionView.querySelector('.pro-overlay')) {
-      sessionView.insertAdjacentHTML('afterbegin', `
-        <div class="pro-overlay">🔒 Session Capture is a Pro feature. <a href="#" class="pro-upgrade-link">Upgrade</a></div>
-      `);
-    }
-
-    const acView = document.getElementById('view-auto-capture');
-    if (!acView.querySelector('.pro-overlay')) {
-      acView.insertAdjacentHTML('afterbegin', `
-        <div class="pro-overlay">🔒 Auto Capture is a Pro feature. <a href="#" class="pro-upgrade-link">Upgrade</a></div>
-      `);
-    }
-
-    // Grey out pro-only export modes
-    document.querySelectorAll('.research-mode-btn').forEach(btn => {
-      if (btn.dataset.mode !== 'bibliography') {
-        btn.classList.add('btn-disabled');
-        if (!btn.querySelector('.pro-badge-sm')) {
-          btn.innerHTML += ' <span class="pro-badge-sm">PRO</span>';
-        }
-      }
-    });
-
-    // Show usage info on export tab
-    const exportPanel = document.getElementById('research-export');
-    if (exportPanel && !exportPanel.querySelector('.free-usage-info')) {
-      const usage = await chrome.runtime.sendMessage({ action: 'getUsage' });
-      const bibRemaining = 1 - (usage.prompts || 0);
-      exportPanel.insertAdjacentHTML('afterbegin', `
-        <div class="free-usage-info" style="background:#1a1a3e;border:1px solid #2a2a3e;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:#888;">
-          📎 Bibliography Only: <strong style="color:${bibRemaining > 0 ? '#4ade80' : '#f87171'}">${Math.max(0, bibRemaining)} use remaining today</strong><br>
-          Other export modes require Pro.
-        </div>
-      `);
-    }
-
-    // Wire up upgrade links
-    document.querySelectorAll('.pro-upgrade-link').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        chrome.runtime.openOptionsPage();
-      });
-    });
-  } else {
-    // Remove all pro gates
-    document.querySelectorAll('.pro-badge-sm').forEach(el => el.remove());
-    document.querySelectorAll('.pro-overlay').forEach(el => el.remove());
-    document.querySelectorAll('.free-usage-info').forEach(el => el.remove());
-    document.querySelectorAll('.research-mode-btn').forEach(btn => btn.classList.remove('btn-disabled'));
-    document.getElementById('btn-capture-all').disabled = false;
-    document.getElementById('btn-capture-all').classList.remove('btn-disabled');
-    document.getElementById('btn-start-ac').disabled = false;
-    document.getElementById('btn-start-ac').classList.remove('btn-disabled');
-  }
 }
 
 // --- Navigation ---
@@ -369,13 +287,6 @@ async function buildAndDownloadPrompt() {
     return;
   }
 
-  // Check limit
-  const check = await chrome.runtime.sendMessage({ action: 'checkCanPrompt' });
-  if (!check.allowed) {
-    showPromptStatus('🔒 ' + check.reason, 'error');
-    return;
-  }
-
   const btn = document.getElementById('btn-build-prompt');
   btn.disabled = true;
   btn.textContent = 'developing...';
@@ -513,19 +424,6 @@ async function loadOpenTabs() {
 }
 
 async function captureSession() {
-  // Block if not Pro
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
-  if (!license.isPro) {
-    const check = await chrome.runtime.sendMessage({ action: 'checkCanSession' });
-    if (!check.allowed) {
-      const status = document.getElementById('session-status');
-      status.textContent = '🔒 ' + check.reason;
-      status.className = 'status error';
-      status.classList.remove('hidden');
-      return;
-    }
-  }
-
   const btn = document.getElementById('btn-capture-all');
   btn.disabled = true;
   btn.textContent = 'exposing...';
@@ -572,13 +470,6 @@ async function loadAutoCaptureStatus() {
 }
 
 async function startAutoCapture() {
-  // Block if not Pro
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
-  if (!license.isPro) {
-    showACStatus('🔒 Auto Capture is a Pro feature. Upgrade in Settings.', 'error');
-    return;
-  }
-
   const domain = document.getElementById('ac-domain').value.trim();
   const time = parseInt(document.getElementById('ac-time').value) || 120;
 
@@ -635,7 +526,7 @@ function openClipModal(clipId) {
   body.innerHTML = `
     <h2>${escapeHtml(clip.title)}</h2>
     <div class="meta">
-      <a href="${clip.url}" target="_blank">${clip.url}</a><br>
+      <a href="${escapeHtml(clip.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clip.url)}</a><br>
       ${new Date(clip.createdAt).toLocaleString()} · ${clip.images.length} images · ${clip.wordCount || 0} words
       ${clip.pageType ? ` · ${clip.pageType}` : ''}
     </div>
@@ -784,14 +675,6 @@ function bindResearch() {
     loadResearchSources();
     loadQuotes();
   });
-
-  // Pro upgrade links
-  document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('pro-upgrade-link')) {
-      e.preventDefault();
-      chrome.runtime.openOptionsPage();
-    }
-  });
 }
 
 async function loadResearch() {
@@ -858,8 +741,8 @@ async function createNewFolder() {
     input.value = '';
     currentFolderId = result.folder.id;
     await loadResearch();
-  } else if (result.limitReached) {
-    alert('🔒 ' + result.error);
+  } else if (result.error) {
+    alert(result.error);
   }
 }
 
@@ -935,15 +818,6 @@ function loadQuotes() {
 }
 
 async function downloadBibOnly() {
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
-  if (!license.isPro) {
-    const check = await chrome.runtime.sendMessage({ action: 'checkCanBibliography' });
-    if (!check.allowed) {
-      showResearchStatus('🔒 ' + check.reason, 'error');
-      return;
-    }
-  }
-
   if (!currentFolderId) {
     showResearchStatus('Select a project first.', 'error');
     return;
@@ -976,42 +850,25 @@ async function downloadBibOnly() {
   });
 
   showResearchStatus(`✅ Bibliography downloaded (${unique.length} sources, ${style.toUpperCase()}).`, 'success');
-  // Track usage for free tier
   await chrome.runtime.sendMessage({ action: 'incrementUsage', type: 'bibliographies' });
 }
 
 async function exportResearch() {
-  const license = await chrome.runtime.sendMessage({ action: 'getLicenseStatus' });
-
   if (!currentFolderId) {
     showResearchStatus('Select a project first.', 'error');
     return;
   }
 
-  const style = document.getElementById('research-citation-style').value;
-
-  // Bibliography Only: 1 free per day, unlimited Pro
   if (selectedResearchMode === 'bibliography') {
-    if (!license.isPro) {
-      const check = await chrome.runtime.sendMessage({ action: 'checkCanBibliography' });
-      if (!check.allowed) {
-        showResearchStatus('🔒 ' + check.reason, 'error');
-        return;
-      }
-    }
     await downloadBibOnly();
-    return;
-  }
-
-  // All other export modes: Pro only
-  if (!license.isPro) {
-    showResearchStatus('🔒 Research export (Outline, Summarize, etc.) is a Pro feature. Bibliography Only is available 1/day on free.', 'error');
     return;
   }
 
   const btn = document.getElementById('btn-research-export');
   btn.disabled = true;
   btn.textContent = 'developing...';
+
+  const style = document.getElementById('research-citation-style')?.value || 'apa';
 
   const result = await chrome.runtime.sendMessage({
     action: 'buildResearchPrompt',

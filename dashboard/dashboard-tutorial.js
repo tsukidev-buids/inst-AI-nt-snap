@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       icon: '⚡',
       title: 'session burst & auto-shutter',
-      body: 'capture all open tabs at once, or set rules to auto-snap pages you linger on. <strong>pro features</strong> — worth it for heavy research.'
+      body: 'capture all open tabs at once, or set rules to auto-snap pages you linger on. great for heavy research — and free like everything else.'
     },
     {
       icon: '📖',

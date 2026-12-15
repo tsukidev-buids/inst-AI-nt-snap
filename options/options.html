@@ -11,35 +11,22 @@
   <div class="container">
     <h1>📷 inst-ai-nt snap settings</h1>
 
-    <section class="section">
-      <h2>License</h2>
-      <div id="license-status"></div>
-      <div id="license-free" class="hidden">
-        <p class="hint">free tier: 5 snaps/day, 1 prompt build/day, 1 bibliography export/day.</p>
-        <p class="hint">pro unlocks: unlimited snaps, auto-shutter, session burst, deep capture, auto-download, AI summarization, full research exports.</p>
-        <label for="license-key">License Key:</label>
-        <input type="text" id="license-key" placeholder="Enter your license key">
-        <button id="btn-activate" class="btn">activate pro</button>
-        <button id="btn-buy" class="btn" style="background:var(--snap-polaroid);color:#111;border:none;font-weight:700;cursor:pointer;">grab pro on ko-fi</button>
-        <p id="license-msg" class="status hidden"></p>
-      </div>
-      <div id="license-pro" class="hidden">
-        <p style="color:#4ade80;font-size:14px;">✅ Pro Active</p>
-        <p class="hint" id="license-email"></p>
-        <button id="btn-deactivate" class="btn btn-danger">Deactivate License</button>
-      </div>
+    <section class="section tip-jar">
+      <h2>📷 it's all free</h2>
+      <p class="hint">every feature's unlocked. no tiers, no keys, no daily limit. snap as much as you want.</p>
+      <p id="usage-note" class="hint"></p>
+      <p class="hint">if it saved you some time and you feel like it, you can toss a few bucks in the tip jar. totally optional — the extension doesn't change either way.</p>
+      <button id="btn-donate" class="btn" style="background:var(--snap-polaroid);color:#111;border:none;font-weight:700;cursor:pointer;">buy me a coffee ☕</button>
     </section>
 
     <section class="section">
       <h2>Storage</h2>
       <p class="hint">clips are stored locally in your browser. use export to back them up before they fade.</p>
 
-      <div class="pro-feature">
-        <label>
-          <input type="checkbox" id="autoExport">
-          Auto-download on capture <span class="pro-badge">PRO</span>
-        </label>
-      </div>
+      <label>
+        <input type="checkbox" id="autoExport">
+        Auto-download on capture
+      </label>
 
       <label>
         <input type="checkbox" id="downloadImages" checked>
@@ -47,8 +34,8 @@
       </label>
     </section>
 
-    <section class="section pro-feature">
-      <h2>AI Summarization <span class="pro-badge">PRO</span></h2>
+    <section class="section">
+      <h2>AI Summarization</h2>
       <p class="hint">add an API key to unlock one-click summarization. without a key, you can still export clips in AI-ready format.</p>
 
       <label for="aiProvider">AI Provider:</label>
@@ -71,10 +58,10 @@
     <section class="section">
       <h2>Capture Settings</h2>
 
-      <div class="pro-feature">
+      <div>
         <label>
           <input type="checkbox" id="deepCapture">
-          Enable Deep Capture (scroll pages to load all content) <span class="pro-badge">PRO</span>
+          Enable Deep Capture (scroll pages to load all content)
         </label>
         <p class="hint">When enabled, the extension will scroll through pages before capturing to load lazy content. 
           Use the extension icon badge "⏹️" or press Escape to stop a deep capture in progress. 
